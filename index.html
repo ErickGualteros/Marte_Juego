@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supervivencia en Marte - Juego Educativo</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="audioStyles.css">
+    <!-- Cargar Tone.js desde CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Panel lateral izquierdo -->
+        <div class="panel">
+            <div class="panel-title">🚀 Supervivencia en Marte</div>
+            
+            <!-- Información del personaje seleccionado -->
+            <div class="selected-character-info hidden" id="selected-character-info">
+                <h3>👨‍🚀 Astronauta Seleccionado:</h3>
+                <div class="character-display">
+                    <img id="selected-character-image" src="" alt="Personaje seleccionado" class="character-display-image">
+                    <div class="character-display-name" id="selected-character-name">Ninguno</div>
+                    <button class="btn change-character-btn" onclick="showCharacterModal()">
+                        🔄 Cambiar Personaje
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Barra de tiempo -->
+            <div class="time-bar-container">
+                <div class="panel-title">⏰ Tiempo de día</div>
+                <div class="time-bar">
+                    <div class="time-progress" id="time-progress"></div>
+                </div>
+                <div class="time-remaining" id="time-text">3:00</div>
+            </div>
+            
+            <!-- Estadísticas del juego -->
+            <div class="stats">
+                <div class="panel-title">📊 Estado de la misión</div>
+                <div class="stat-item">
+                    <span>🌅 Días restantes:</span>
+                    <span class="stat-value" id="days-remaining">10</span>
+                </div>
+                <div class="stat-item">
+                    <span>📦 Carga disponible:</span>
+                    <span class="stat-value" id="cargo-available">30/30 slots</span>
+                </div>
+                <div class="stat-item">
+                    <span>⚖️ Peso disponible:</span>
+                    <span class="stat-value" id="weight-available">100/100 kg</span>
+                </div>
+                <div class="stat-item">
+                    <span>🎯 Suministros recolectados:</span>
+                    <span class="stat-value" id="supplies-collected">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>🏆 Desafíos completados:</span>
+                    <span class="stat-value" id="challenges-completed">0</span>
+                </div>
+            </div>
+            
+            <!-- Inventario -->
+            <div class="inventory">
+                <div class="panel-title">
+                    <img src="assets/maleta_llena.png" alt="Inventario" class="inventory-icon">
+                    💼 Inventario
+                </div>
+                <div id="inventory-list">
+                    <div class="inventory-item">🎒 Inventario vacío</div>
+                </div>
+            </div>
+            
+            <!-- Controles de audio mejorados -->
+            <div class="audio-controls">
+                <div class="audio-section-title">🎵 Sistema de Audio Avanzado</div>
+                
+                <!-- Botón de inicialización manual -->
+                <button class="btn audio-btn" id="init-audio-btn" onclick="initializeAudio()" style="background: linear-gradient(135deg, #4CAF50, #45a049) !important;">
+                    🎵 Activar Audio
+                </button>
+                
+                <button class="btn audio-btn" id="mute-btn" onclick="toggleMute()">
+                    🔊 Sonido On
+                </button>
+                
+                <div class="volume-controls">
+                    <div class="volume-control">
+                        <label for="music-volume">🎵 Música:</label>
+                        <input type="range" id="music-volume" min="0" max="100" value="30" 
+                               onchange="setMusicVolume(this.value)">
+                        <span id="music-value">30%</span>
+                    </div>
+                    <div class="volume-control">
+                        <label for="effects-volume">🔊 Efectos:</label>
+                        <input type="range" id="effects-volume" min="0" max="100" value="50" 
+                               onchange="setEffectsVolume(this.value)">
+                        <span id="effects-value">50%</span>
+                    </div>
+                </div>
+                
+                <!-- Información del sistema de audio -->
+                <div class="audio-status" id="audio-status">
+                    <div class="audio-info">
+                        <span class="audio-label">Estado:</span>
+                        <span class="audio-value" id="audio-status-text">Esperando activación...</span>
+                    </div>
+                    <div class="audio-info">
+                        <span class="audio-label">Engine:</span>
+                        <span class="audio-value" id="audio-engine">Tone.js</span>
+                    </div>
+                </div>
+                
+                <!-- Botones de prueba de sonido -->
+                <div class="audio-test-section">
+                    <div class="audio-test-title">🔧 Pruebas de Sonido:</div>
+                    <div class="audio-test-buttons">
+                        <button class="btn audio-test-btn" onclick="testSound('correctAnswer')">✅ Éxito</button>
+                        <button class="btn audio-test-btn" onclick="testSound('collectItem')">📦 Recolectar</button>
+                        <button class="btn audio-test-btn" onclick="testSound('powerActivated')">⚡ Poder</button>
+                        <button class="btn audio-test-btn" onclick="testSound('diceComplete')">🎲 Dado</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Área central del juego -->
+        <div class="panel game-board-container">
+            <div class="game-title">🔴 Misión de Supervivencia en Marte</div>
+            
+            <!-- Tablero de juego -->
+            <div class="game-board" id="game-board">
+                <div class="game-grid" id="game-grid">
+                    <!-- Casillas del tablero 10x10 (0-99) -->
+                    <div class="board-cell" data-position="0">0</div>
+                    <div class="board-cell" data-position="1">1</div>
+                    <div class="board-cell" data-position="2">2</div>
+                    <div class="board-cell" data-position="3">3</div>
+                    <div class="board-cell" data-position="4">4</div>
+                    <div class="board-cell" data-position="5">5</div>
+                    <div class="board-cell" data-position="6">6</div>
+                    <div class="board-cell" data-position="7">7</div>
+                    <div class="board-cell" data-position="8">8</div>
+                    <div class="board-cell" data-position="9">9</div>
+                    
+                    <div class="board-cell" data-position="10">10</div>
+                    <div class="board-cell" data-position="11">11</div>
+                    <div class="board-cell" data-position="12">12</div>
+                    <div class="board-cell" data-position="13">13</div>
+                    <div class="board-cell" data-position="14">14</div>
+                    <div class="board-cell" data-position="15">15</div>
+                    <div class="board-cell" data-position="16">16</div>
+                    <div class="board-cell" data-position="17">17</div>
+                    <div class="board-cell" data-position="18">18</div>
+                    <div class="board-cell" data-position="19">19</div>
+                    
+                    <div class="board-cell" data-position="20">20</div>
+                    <div class="board-cell" data-position="21">21</div>
+                    <div class="board-cell" data-position="22">22</div>
+                    <div class="board-cell" data-position="23">23</div>
+                    <div class="board-cell" data-position="24">24</div>
+                    <div class="board-cell" data-position="25">25</div>
+                    <div class="board-cell" data-position="26">26</div>
+                    <div class="board-cell" data-position="27">27</div>
+                    <div class="board-cell" data-position="28">28</div>
+                    <div class="board-cell" data-position="29">29</div>
+                    
+                    <div class="board-cell" data-position="30">30</div>
+                    <div class="board-cell" data-position="31">31</div>
+                    <div class="board-cell" data-position="32">32</div>
+                    <div class="board-cell" data-position="33">33</div>
+                    <div class="board-cell" data-position="34">34</div>
+                    <div class="board-cell" data-position="35">35</div>
+                    <div class="board-cell" data-position="36">36</div>
+                    <div class="board-cell" data-position="37">37</div>
+                    <div class="board-cell" data-position="38">38</div>
+                    <div class="board-cell" data-position="39">39</div>
+                    
+                    <div class="board-cell" data-position="40">40</div>
+                    <div class="board-cell" data-position="41">41</div>
+                    <div class="board-cell" data-position="42">42</div>
+                    <div class="board-cell" data-position="43">43</div>
+                    <div class="board-cell" data-position="44">44</div>
+                    <div class="board-cell" data-position="45">45</div>
+                    <div class="board-cell" data-position="46">46</div>
+                    <div class="board-cell" data-position="47">47</div>
+                    <div class="board-cell" data-position="48">48</div>
+                    <div class="board-cell" data-position="49">49</div>
+                    
+                    <div class="board-cell" data-position="50">50</div>
+                    <div class="board-cell" data-position="51">51</div>
+                    <div class="board-cell" data-position="52">52</div>
+                    <div class="board-cell" data-position="53">53</div>
+                    <div class="board-cell" data-position="54">54</div>
+                    <div class="board-cell" data-position="55">55</div>
+                    <div class="board-cell" data-position="56">56</div>
+                    <div class="board-cell" data-position="57">57</div>
+                    <div class="board-cell" data-position="58">58</div>
+                    <div class="board-cell" data-position="59">59</div>
+                    
+                    <div class="board-cell" data-position="60">60</div>
+                    <div class="board-cell" data-position="61">61</div>
+                    <div class="board-cell" data-position="62">62</div>
+                    <div class="board-cell" data-position="63">63</div>
+                    <div class="board-cell" data-position="64">64</div>
+                    <div class="board-cell" data-position="65">65</div>
+                    <div class="board-cell" data-position="66">66</div>
+                    <div class="board-cell" data-position="67">67</div>
+                    <div class="board-cell" data-position="68">68</div>
+                    <div class="board-cell" data-position="69">69</div>
+                    
+                    <div class="board-cell" data-position="70">70</div>
+                    <div class="board-cell" data-position="71">71</div>
+                    <div class="board-cell" data-position="72">72</div>
+                    <div class="board-cell" data-position="73">73</div>
+                    <div class="board-cell" data-position="74">74</div>
+                    <div class="board-cell" data-position="75">75</div>
+                    <div class="board-cell" data-position="76">76</div>
+                    <div class="board-cell" data-position="77">77</div>
+                    <div class="board-cell" data-position="78">78</div>
+                    <div class="board-cell" data-position="79">79</div>
+                    
+                    <div class="board-cell" data-position="80">80</div>
+                    <div class="board-cell" data-position="81">81</div>
+                    <div class="board-cell" data-position="82">82</div>
+                    <div class="board-cell" data-position="83">83</div>
+                    <div class="board-cell" data-position="84">84</div>
+                    <div class="board-cell" data-position="85">85</div>
+                    <div class="board-cell" data-position="86">86</div>
+                    <div class="board-cell" data-position="87">87</div>
+                    <div class="board-cell" data-position="88">88</div>
+                    <div class="board-cell" data-position="89">89</div>
+                    
+                    <div class="board-cell" data-position="90">90</div>
+                    <div class="board-cell" data-position="91">91</div>
+                    <div class="board-cell" data-position="92">92</div>
+                    <div class="board-cell" data-position="93">93</div>
+                    <div class="board-cell" data-position="94">94</div>
+                    <div class="board-cell" data-position="95">95</div>
+                    <div class="board-cell" data-position="96">96</div>
+                    <div class="board-cell" data-position="97">97</div>
+                    <div class="board-cell" data-position="98">98</div>
+                    <div class="board-cell" data-position="99">99</div>
+                </div>
+                
+                <!-- Ficha del jugador -->
+                <div id="player-piece" class="player-piece"></div>
+            </div>
+            
+            <!-- Controles del juego reorganizados -->
+            <div class="controls">
+                <!-- Controles principales -->
+                <div class="game-controls-main">
+                    <button class="control-btn start-game hidden" id="start-game-btn">
+                        🚀 ¡Comenzar Aventura!
+                    </button>
+                    <button class="control-btn pause disabled" id="pause-btn">
+                        ⏸️ Pausa
+                    </button>
+                    <button class="control-btn reset" id="reset-btn">
+                        🔄 Reiniciar
+                    </button>
+                </div>
+                
+                <!-- Controles de utilidad -->
+                <div class="game-controls-utility">
+                    <button class="btn help-btn" id="help-btn">
+                        <img src="assets/información.png" alt="Ayuda" class="btn-icon">
+                        📖 Ayuda
+                    </button>
+                </div>
+                
+                <!-- Nota sobre el dado 3D -->
+                <div class="dice-info-note">
+                    <span class="info-icon">🎲</span>
+                    <span class="info-text">Usa el dado 3D del panel derecho para lanzar</span>
+                </div>
+                
+                <!-- Elemento oculto para compatibilidad JavaScript -->
+                <button class="btn disabled compatibility-hidden" id="roll-dice-btn">
+                    Dado Oculto
+                </button>
+            </div>
+            
+            <!-- Resultado del dado -->
+            <div class="dice-result" id="dice-result"></div>
+        </div>
+
+        <!-- Panel derecho - Dado 3D Interactivo -->
+        <div class="panel dice-panel">
+            <div class="panel-title">🎲 Dado Interactivo 3D</div>
+            
+            <!-- Contenedor principal del dado 3D -->
+            <div id="dice3d-container" class="dice3d-main-container">
+                <!-- El dado 3D se crea dinámicamente aquí por JavaScript -->
+            </div>
+            
+            <!-- Información y estadísticas del dado -->
+            <div class="dice-panel-info">
+                <div class="dice-panel-tip">
+                    <span class="tip-icon">💡</span>
+                    <span class="tip-text">Haz clic en el dado o usa el botón para lanzar</span>
+                </div>
+                
+                <div class="dice-panel-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">🎯 Lanzamientos totales:</span>
+                        <span class="stat-value" id="dice-total-rolls">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de selección de personaje -->
+    <div class="modal character-selection visible" id="character-selection-modal">
+        <div class="modal-content character-modal">
+            <h2 class="modal-title">🚀 Selecciona tu Astronauta</h2>
+            <div class="modal-body">
+                <p class="welcome-text">
+                    Elige tu especialista para la misión de supervivencia en Marte
+                </p>
+                
+                <div class="character-grid">
+                    <div class="character-card" data-character="1">
+                        <img src="assets/ficha1.jpeg" alt="Comandante Athena" class="character-card-image">
+                        <div class="character-card-name">Comandante Athena</div>
+                        <div class="character-card-description">Líder experimentada en misiones espaciales</div>
+                    </div>
+                    
+                    <div class="character-card" data-character="2">
+                        <img src="assets/ficha2.jpeg" alt="Dra. Maya" class="character-card-image">
+                        <div class="character-card-name">Dra. Maya</div>
+                        <div class="character-card-description">Especialista en ciencias planetarias</div>
+                    </div>
+                    
+                    <div class="character-card" data-character="3">
+                        <img src="assets/ficha3.jpeg" alt="Ingeniero Leo" class="character-card-image">
+                        <div class="character-card-name">Ingeniero Leo</div>
+                        <div class="character-card-description">Experto en tecnología y supervivencia</div>
+                    </div>
+                    
+                    <div class="character-card" data-character="4">
+                        <img src="assets/ficha4.jpeg" alt="Bióloga Nora" class="character-card-image">
+                        <div class="character-card-name">Bióloga Nora</div>
+                        <div class="character-card-description">Especialista en vida y ecosistemas</div>
+                    </div>
+                    
+                    <div class="character-card" data-character="5">
+                        <img src="assets/ficha5.jpeg" alt="Piloto Max" class="character-card-image">
+                        <div class="character-card-name">Piloto Max</div>
+                        <div class="character-card-description">As de la navegación espacial</div>
+                    </div>
+                </div>
+                
+                <div class="selected-character-preview hidden" id="selected-preview">
+                    <h3>✅ Astronauta Seleccionado:</h3>
+                    <div class="preview-info">
+                        <img id="preview-image" src="" alt="Vista previa" class="preview-character-image">
+                        <div class="preview-details">
+                            <div class="preview-name" id="preview-name"></div>
+                            <div class="preview-description" id="preview-description"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn start-mission-btn disabled" id="confirm-character-btn">
+                    🚀 Iniciar Misión
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de eventos del juego -->
+    <div class="modal" id="event-modal">
+        <div class="modal-content">
+            <h2 class="modal-title" id="event-title">Evento</h2>
+            <div class="modal-body" id="event-description"></div>
+            <div id="event-actions" class="modal-actions"></div>
+        </div>
+    </div>
+
+    <!-- Modal de ayuda -->
+    <div class="modal" id="help-modal">
+        <div class="modal-content">
+            <h2 class="modal-title">📖 Reglas del Juego</h2>
+            <div class="modal-body help-content">
+                <h3>🎯 Objetivo</h3>
+                <p>Sobrevive en Marte recolectando suministros esenciales antes de que se agote el tiempo.</p>
+                
+                <h3>🎮 Cómo jugar</h3>
+                <ul>
+                    <li>🎲 <strong>Usa únicamente el dado 3D del panel derecho</strong> para moverte por el tablero</li>
+                    <li>📦 Recolecta suministros en las casillas especiales</li>
+                    <li>🧮 Resuelve problemas matemáticos para ganar tiempo extra</li>
+                    <li>⚡ Evita las penalizaciones y aprovecha los beneficios</li>
+                </ul>
+                
+                <h3>⏰ Sistema de tiempo</h3>
+                <ul>
+                    <li>🌅 Cada día dura 3 minutos en tiempo real</li>
+                    <li>⏱️ Observa la barra de tiempo para saber cuánto queda</li>
+                    <li>📉 Si se acaba el tiempo del día, pierdes un día de supervivencia</li>
+                </ul>
+                
+                <h3>🎲 Dado 3D - Método Principal</h3>
+                <ul>
+                    <li>🖱️ <strong>Haz clic directamente en el dado</strong> o usa el botón "🎲 Lanzar Dado"</li>
+                    <li>🔄 Observa la animación 3D realista del lanzamiento</li>
+                    <li>📊 Revisa las estadísticas de tus lanzamientos en el panel</li>
+                    <li>⚡ Es el único método para avanzar en el juego</li>
+                </ul>
+                
+                <h3>🎵 Sistema de Audio Avanzado</h3>
+                <ul>
+                    <li>🔊 <strong>Audio procedural con Tone.js</strong> - Todos los sonidos son generados en tiempo real</li>
+                    <li>🎼 Música espacial ambiental adaptativa</li>
+                    <li>🔧 Controles independientes para música y efectos</li>
+                    <li>🧪 Botones de prueba para experimentar con diferentes sonidos</li>
+                    <li>🔄 Sistema de fallback automático si Tone.js no está disponible</li>
+                    <li>🎵 <strong>Haz clic en "Activar Audio"</strong> para inicializar el sistema</li>
+                </ul>
+                
+                <h3>🏆 Casillas especiales</h3>
+                <ul>
+                    <li>🔴 <strong>Rojas:</strong> Suministros - Elige recursos para tu inventario</li>
+                    <li>🧮 <strong>Azules:</strong> Desafíos matemáticos - Gana tiempo extra</li>
+                    <li>✅ <strong>Verdes:</strong> Beneficios - Kits de emergencia</li>
+                    <li>⚠️ <strong>Naranjas:</strong> Penalizaciones - Pierdes tiempo</li>
+                    <li>💜 <strong>Púrpuras:</strong> Vaciar maleta - Pierdes un elemento al azar</li>
+                    <li>🔵 <strong>Cianes:</strong> Maleta llena - Recupera un elemento perdido</li>
+                    <li>💛 <strong>Amarillas:</strong> Impulso - Avanza casillas extra</li>
+                    <li>🤎 <strong>Marrones:</strong> Obstáculo - Retrocede casillas</li>
+                </ul>
+                
+                <h3>💼 Gestión de inventario</h3>
+                <ul>
+                    <li>📐 Cada suministro ocupa slots en tu mochila (30 slots totales)</li>
+                    <li>🥗 Recolecta alimentos de cada grupo nutricional para sobrevivir</li>
+                    <li>🎯 Necesitas alimentación balanceada para 10 días en Marte</li>
+                    <li>🚰 No olvides suministros de supervivencia: agua, oxígeno, refugio</li>
+                </ul>
+                
+                <h3>🏅 Condiciones de victoria</h3>
+                <ul>
+                    <li>📊 Puntuación Nutricional ≥ 80%</li>
+                    <li>🛡️ Puntuación de Supervivencia ≥ 80%</li>
+                    <li>📋 Grupos alimentarios requeridos para 10 días:</li>
+                    <li>• Cereales: 40+ raciones</li>
+                    <li>• Frutas: 30+ raciones</li>
+                    <li>• Lácteos: 20+ raciones</li>
+                    <li>• Proteínas: 50+ raciones</li>
+                    <li>• Legumbres: 20+ raciones</li>
+                    <li>• Aceites: 15+ raciones</li>
+                    <li>• Agua: 60+ raciones</li>
+                </ul>
+            </div>
+            <div class="modal-actions">
+                <button class="btn" onclick="closeHelpModal()">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts del juego - ORDEN CORRECTO -->
+    <script src="audioManagerFixed.js"></script>
+    <script src="gameData.js"></script>
+    <script src="gameLogicSystem.js"></script>
+    <script src="dice3D.js"></script>
+    <script src="game.js"></script>
+    
+    <!-- Script de control de audio corregido -->
+    <script>
+        // Variables globales para control de audio
+        let audioInitialized = false;
+
+        // Función de inicialización manual del audio
+        async function initializeAudio() {
+            const initBtn = document.getElementById('init-audio-btn');
+            const statusText = document.getElementById('audio-status-text');
+            
+            if (!window.audioManager) {
+                statusText.textContent = 'Error: AudioManager no encontrado';
+                statusText.style.color = '#f44336';
+                return;
+            }
+
+            try {
+                initBtn.textContent = '🔄 Inicializando...';
+                initBtn.disabled = true;
+                statusText.textContent = 'Inicializando sistema de audio...';
+                statusText.style.color = '#ff9800';
+                
+                await window.audioManager.initializeAfterUserGesture();
+                
+                audioInitialized = true;
+                initBtn.style.display = 'none';
+                statusText.textContent = 'Sistema activado correctamente';
+                statusText.style.color = '#4caf50';
+                
+                console.log('✅ Audio inicializado manualmente');
+                updateAudioStatus();
+                
+            } catch (error) {
+                console.error('❌ Error en inicialización manual:', error);
+                statusText.textContent = 'Error en inicialización';
+                statusText.style.color = '#f44336';
+                initBtn.textContent = '🔄 Reintentar';
+                initBtn.disabled = false;
+            }
+        }
+
+        function toggleMute() {
+            if (!audioInitialized) {
+                alert('Primero activa el sistema de audio haciendo clic en "🎵 Activar Audio"');
+                return;
+            }
+            
+            if (window.audioManager) {
+                const isMuted = window.audioManager.toggleMute();
+                console.log(isMuted ? 'Audio silenciado' : 'Audio activado');
+                updateAudioStatus();
+            }
+        }
+
+        function setMusicVolume(value) {
+            if (window.audioManager) {
+                const volume = value / 100;
+                window.audioManager.setMusicVolume(volume);
+                document.getElementById('music-value').textContent = value + '%';
+            }
+        }
+
+        function setEffectsVolume(value) {
+            if (window.audioManager) {
+                const volume = value / 100;
+                window.audioManager.setEffectsVolume(volume);
+                document.getElementById('effects-value').textContent = value + '%';
+            }
+        }
+
+        function testSound(soundName) {
+            if (!audioInitialized) {
+                alert('Primero activa el sistema de audio haciendo clic en "🎵 Activar Audio"');
+                return;
+            }
+            
+            if (window.audioManager) {
+                window.audioManager.playSound(soundName);
+                console.log(`🔊 Probando sonido: ${soundName}`);
+                
+                // Feedback visual
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '🔊 Reproduciendo...';
+                btn.disabled = true;
+                
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.disabled = false;
+                }, 1000);
+            }
+        }
+
+        function updateAudioStatus() {
+            if (window.audioManager) {
+                const status = window.audioManager.getAudioStatus();
+                const statusText = document.getElementById('audio-status-text');
+                const engineText = document.getElementById('audio-engine');
+                
+                if (statusText && !audioInitialized) {
+                    if (status.initialized) {
+                        statusText.textContent = `Activo (${status.loaded}/${status.total} sonidos)`;
+                        statusText.style.color = '#4caf50';
+                        audioInitialized = true;
+                        document.getElementById('init-audio-btn').style.display = 'none';
+                    } else if (status.contextStarted) {
+                        statusText.textContent = 'Contexto iniciado, generando sonidos...';
+                        statusText.style.color = '#ff9800';
+                    } else {
+                        statusText.textContent = 'Esperando activación...';
+                        statusText.style.color = '#666';
+                    }
+                }
+                
+                if (engineText) {
+                    const engineStatus = status.supported ? 
+                        `Tone.js ${status.toneJSVersion} (${status.contextState})` : 
+                        'Fallback básico';
+                    engineText.textContent = engineStatus;
+                    engineText.style.color = status.supported ? '#4caf50' : '#ff9800';
+                }
+            }
+        }
+
+        // Integración con las funciones existentes del juego
+        function startGameWithAudio() {
+            if (audioInitialized && window.audioManager) {
+                setTimeout(() => {
+                    window.audioManager.playBackgroundMusic();
+                }, 500);
+            }
+        }
+
+        // Funciones de compatibilidad con game.js existente
+        window.toggleMute = toggleMute;
+        window.setMusicVolume = setMusicVolume;
+        window.setEffectsVolume = setEffectsVolume;
+        window.testSound = testSound;
+        window.initializeAudio = initializeAudio;
+
+        // Eventos de inicialización
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🎵 AudioManager cargado, esperando activación manual');
+            setTimeout(updateAudioStatus, 500);
+            
+            // Verificar si Tone.js se cargó correctamente
+            if (typeof Tone === 'undefined') {
+                console.error('❌ Tone.js no se cargó correctamente');
+                document.getElementById('audio-status-text').textContent = 'Error: Tone.js no cargado';
+                document.getElementById('audio-status-text').style.color = '#f44336';
+            } else {
+                console.log(`✅ Tone.js v${Tone.version} cargado correctamente`);
+            }
+        });
+
+        // Actualizar estado cada 3 segundos
+        setInterval(updateAudioStatus, 3000);
+        
+        // Intentar inicialización automática después del primer clic (fallback)
+        document.addEventListener('click', async function tryAutoInit() {
+            if (!audioInitialized && window.audioManager && window.audioManager.isAudioSupported) {
+                try {
+                    await window.audioManager.initializeAfterUserGesture();
+                    if (window.audioManager.isInitialized) {
+                        audioInitialized = true;
+                        document.getElementById('init-audio-btn').style.display = 'none';
+                        updateAudioStatus();
+                        console.log('✅ Inicialización automática exitosa');
+                    }
+                } catch (error) {
+                    console.log('⚠️ Inicialización automática falló, se requiere manual');
+                }
+            }
+        }, { once: true });
+
+        // Manejo de errores globales relacionados con audio
+        window.addEventListener('error', function(e) {
+            if (e.filename && e.filename.includes('Tone') || 
+                e.message && e.message.includes('audio')) {
+                console.warn('⚠️ Error relacionado con audio:', e.message);
+                document.getElementById('audio-status-text').textContent = 'Error de audio detectado';
+                document.getElementById('audio-status-text').style.color = '#f44336';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,542 @@
+/* audioStyles.css - Estilos adicionales para el sistema de audio avanzado */
+
+/* =================================
+   CONTROLES DE AUDIO AVANZADOS
+   ================================= */
+
+.audio-controls {
+    margin-top: 15px;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(156, 39, 176, 0.2), rgba(103, 58, 183, 0.2));
+    border-radius: 12px;
+    border: 2px solid rgba(156, 39, 176, 0.4);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(156, 39, 176, 0.3);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.audio-section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--primary-gold);
+    text-align: center;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+}
+
+.audio-section-title::before,
+.audio-section-title::after {
+    content: '';
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--primary-gold), transparent);
+    flex: 1;
+    max-width: 50px;
+}
+
+.audio-btn {
+    background: linear-gradient(135deg, #9c27b0, #673ab7) !important;
+    color: white !important;
+    min-width: 160px;
+    transition: all var(--transition-normal);
+    position: relative;
+    overflow: hidden;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 15px rgba(156, 39, 176, 0.4);
+}
+
+.audio-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.audio-btn:hover::before {
+    left: 100%;
+}
+
+.audio-btn:hover {
+    background: linear-gradient(135deg, #8e24aa, #5e35b1) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(156, 39, 176, 0.6);
+}
+
+.audio-btn.muted {
+    background: linear-gradient(135deg, #666, #555) !important;
+    opacity: 0.8;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.volume-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 280px;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.volume-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    transition: all var(--transition-fast);
+    padding: 5px;
+    border-radius: 5px;
+}
+
+.volume-control:hover {
+    background: rgba(255, 204, 0, 0.1);
+    transform: translateX(3px);
+}
+
+.volume-control label {
+    min-width: 70px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.volume-control input[type="range"] {
+    flex: 1;
+    height: 6px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.2), rgba(255, 204, 0, 0.3));
+    border-radius: 3px;
+    outline: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.volume-control input[type="range"]:hover {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), rgba(255, 204, 0, 0.5));
+    transform: scaleY(1.2);
+}
+
+.volume-control input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    background: linear-gradient(135deg, var(--primary-gold), #ffdd55);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 
+        0 2px 6px rgba(0, 0, 0, 0.3),
+        0 0 0 2px rgba(255, 204, 0, 0.5);
+    transition: all var(--transition-fast);
+    border: 2px solid white;
+}
+
+.volume-control input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: 
+        0 4px 12px rgba(0, 0, 0, 0.4),
+        0 0 0 3px rgba(255, 204, 0, 0.7),
+        0 0 15px rgba(255, 204, 0, 0.5);
+}
+
+.volume-control input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    background: linear-gradient(135deg, var(--primary-gold), #ffdd55);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 
+        0 2px 6px rgba(0, 0, 0, 0.3),
+        0 0 0 2px rgba(255, 204, 0, 0.5);
+    transition: all var(--transition-fast);
+}
+
+.volume-control input[type="range"]::-moz-range-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: 
+        0 4px 12px rgba(0, 0, 0, 0.4),
+        0 0 0 3px rgba(255, 204, 0, 0.7);
+}
+
+.volume-control span {
+    min-width: 40px;
+    color: var(--primary-gold);
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-align: right;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    transition: all var(--transition-fast);
+}
+
+.volume-control:hover span {
+    color: #ffdd55;
+    transform: scale(1.05);
+}
+
+/* =================================
+   ESTADO DEL SISTEMA DE AUDIO
+   ================================= */
+
+.audio-status {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-width: 280px;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 255, 255, 0.3);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.audio-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    font-size: 0.85rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.audio-info:last-child {
+    border-bottom: none;
+}
+
+.audio-label {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.audio-value {
+    color: var(--primary-gold);
+    font-weight: 600;
+    font-family: 'Courier New', monospace;
+    transition: all var(--transition-fast);
+}
+
+.audio-value:hover {
+    color: #ffdd55;
+    text-shadow: 0 0 8px rgba(255, 204, 0, 0.5);
+}
+
+/* =================================
+   SECCIÓN DE PRUEBAS DE SONIDO
+   ================================= */
+
+.audio-test-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 280px;
+    background: rgba(0, 150, 255, 0.1);
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 150, 255, 0.3);
+}
+
+.audio-test-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #00bcd4;
+    text-align: center;
+    margin-bottom: 5px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.audio-test-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+}
+
+.audio-test-btn {
+    padding: 8px 12px !important;
+    font-size: 0.8rem !important;
+    min-width: auto !important;
+    min-height: 36px !important;
+    background: linear-gradient(135deg, #00bcd4, #0097a7) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 6px !important;
+    cursor: pointer !important;
+    transition: all var(--transition-fast) !important;
+    font-weight: 500 !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    position: relative;
+    overflow: hidden;
+}
+
+.audio-test-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.3s ease;
+}
+
+.audio-test-btn:hover::before {
+    left: 100%;
+}
+
+.audio-test-btn:hover {
+    background: linear-gradient(135deg, #00acc1, #00838f) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(0, 188, 212, 0.4) !important;
+}
+
+.audio-test-btn:active {
+    transform: translateY(0) !important;
+    box-shadow: 0 2px 6px rgba(0, 188, 212, 0.3) !important;
+}
+
+/* Efectos visuales de feedback */
+.audio-test-btn:active::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: soundWave 0.6s ease-out;
+}
+
+@keyframes soundWave {
+    to {
+        width: 100px;
+        height: 100px;
+        opacity: 0;
+    }
+}
+
+/* =================================
+   RESPONSIVE DESIGN PARA AUDIO
+   ================================= */
+
+@media (max-width: 768px) {
+    .audio-controls {
+        padding: 15px;
+        gap: 12px;
+    }
+    
+    .audio-section-title {
+        font-size: 1rem;
+    }
+    
+    .volume-controls {
+        max-width: 240px;
+        padding: 12px;
+    }
+    
+    .volume-control {
+        font-size: 0.85rem;
+        gap: 8px;
+    }
+    
+    .volume-control label {
+        min-width: 60px;
+    }
+    
+    .audio-status,
+    .audio-test-section {
+        max-width: 240px;
+    }
+    
+    .audio-test-buttons {
+        gap: 6px;
+    }
+    
+    .audio-test-btn {
+        padding: 6px 10px !important;
+        font-size: 0.75rem !important;
+        min-height: 32px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .audio-controls {
+        padding: 12px;
+        gap: 10px;
+    }
+    
+    .audio-section-title {
+        font-size: 0.9rem;
+        flex-direction: column;
+        gap: 5px;
+    }
+    
+    .audio-section-title::before,
+    .audio-section-title::after {
+        display: none;
+    }
+    
+    .volume-controls {
+        max-width: 200px;
+        padding: 10px;
+    }
+    
+    .volume-control {
+        flex-direction: column;
+        gap: 5px;
+        text-align: center;
+    }
+    
+    .volume-control label {
+        min-width: auto;
+        justify-content: center;
+    }
+    
+    .volume-control input[type="range"] {
+        width: 100%;
+    }
+    
+    .volume-control span {
+        min-width: auto;
+        text-align: center;
+    }
+    
+    .audio-test-buttons {
+        grid-template-columns: 1fr;
+        gap: 5px;
+    }
+    
+    .audio-info {
+        font-size: 0.8rem;
+    }
+}
+
+/* =================================
+   ANIMACIONES ESPECIALES
+   ================================= */
+
+/* Animación de inicialización del sistema de audio */
+.audio-controls.initializing {
+    animation: audioInit 2s ease-in-out;
+}
+
+@keyframes audioInit {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 4px 15px rgba(156, 39, 176, 0.3);
+    }
+    50% {
+        transform: scale(1.02);
+        box-shadow: 0 6px 25px rgba(156, 39, 176, 0.5);
+    }
+}
+
+/* Efecto de pulso para el botón de mute activo */
+.audio-btn.muted {
+    animation: mutePulse 2s ease-in-out infinite;
+}
+
+@keyframes mutePulse {
+    0%, 100% {
+        opacity: 0.8;
+    }
+    50% {
+        opacity: 0.6;
+    }
+}
+
+/* Efecto de brillo para controles activos */
+.volume-control input[type="range"]:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(255, 204, 0, 0.3);
+}
+
+.volume-control input[type="range"]:focus::-webkit-slider-thumb {
+    box-shadow: 
+        0 4px 12px rgba(0, 0, 0, 0.4),
+        0 0 0 3px rgba(255, 204, 0, 0.7),
+        0 0 20px rgba(255, 204, 0, 0.8);
+    animation: thumbGlow 1s ease-in-out infinite alternate;
+}
+
+@keyframes thumbGlow {
+    from {
+        transform: scale(1);
+    }
+    to {
+        transform: scale(1.1);
+    }
+}
+
+/* Indicador visual de volumen */
+.volume-control input[type="range"]::-webkit-slider-track {
+    background: linear-gradient(90deg, 
+        rgba(255, 204, 0, 0.3) 0%, 
+        rgba(255, 204, 0, 0.1) 100%);
+}
+
+/* Efecto hover mejorado para la sección de audio */
+.audio-controls:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(156, 39, 176, 0.4);
+}
+
+/* Estados de carga */
+.audio-value.loading {
+    animation: loadingDots 1.5s infinite;
+}
+
+@keyframes loadingDots {
+    0%, 20% {
+        color: var(--text-secondary);
+        transform: scale(1);
+    }
+    50% {
+        color: var(--primary-gold);
+        transform: scale(1.05);
+    }
+    80%, 100% {
+        color: var(--text-secondary);
+        transform: scale(1);
+    }
+}
+
+/* Efecto de éxito para inicialización completa */
+.audio-status.initialized {
+    animation: successGlow 1s ease-out;
+}
+
+@keyframes successGlow {
+    0% {
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    50% {
+        box-shadow: 
+            inset 0 2px 4px rgba(0, 0, 0, 0.2),
+            0 0 15px rgba(76, 175, 80, 0.6);
+    }
+    100% {
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+}
